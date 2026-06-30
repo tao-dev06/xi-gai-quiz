@@ -132,24 +132,13 @@ function renderQ(){
 function selSingle(i,el){
   if(ans)return;ans=true;
   document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
-  const ok=q.options[i]===getCorrectText(q);
+  const L='ABCDE',userAns=L[i],ok=userAns===cur.answer;
   el.classList.add('selected');
-  if(ok){el.classList.add('correct-answer');sOK++;stat[q.number]='ok'}
-  else{el.classList.add('wrong-answer');sNO++;stat[q.number]='no';highlightCorrect()}
-  sTotal++;updStats();updSide(q.number,ok?'ok':'no');
-  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！</div>':'<div class="result wrong-r show">❌ 正确答案：<b>'+q.answer+'</b></div>';
-  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>';
-}
-
-function getCorrectText(q){
-  const letters=q.answer.split('');
-  const opts=q.options;
-  const L='ABCDE';
-  for(let l of letters){
-    const i=L.indexOf(l);
-    if(i>=0&&i<opts.length)return opts[i];
-  }
-  return '';
+  if(ok){el.classList.add('correct-answer');sOK++;stat[cur.number]='ok'}
+  else{el.classList.add('wrong-answer');sNO++;stat[cur.number]='no';highlightCorrect()}
+  sTotal++;updStats();updSide(cur.number,ok?'ok':'no');
+  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！</div>':'<div class="result wrong-r show">❌ 正确答案：<b>'+cur.answer+'</b></div>';
+  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="initSelect()">返回选题</button>';
 }
 
 function toggleOpt(i,el){
@@ -163,18 +152,18 @@ function subMulti(){
   document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
   const L='ABCDE';
   const userAns=selectedOpts.map(i=>L[i]).sort().join('');
-  const correctAns=q.answer.split('').sort().join('');
+  const correctAns=cur.answer.split('').sort().join('');
   const ok=userAns===correctAns;
-  if(ok){sOK++;stat[q.number]='ok'}
-  else{sNO++;stat[q.number]='no';highlightCorrect()}
-  sTotal++;updStats();updSide(q.number,ok?'ok':'no');
-  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！答案：<b>'+q.answer+'</b></div>':'<div class="result wrong-r show">❌ 你的答案：<b>'+userAns+'</b> | 正确答案：<b>'+q.answer+'</b></div>';
-  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>';
+  if(ok){sOK++;stat[cur.number]='ok'}
+  else{sNO++;stat[cur.number]='no';highlightCorrect()}
+  sTotal++;updStats();updSide(cur.number,ok?'ok':'no');
+  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！答案：<b>'+cur.answer+'</b></div>':'<div class="result wrong-r show">❌ 你的答案：<b>'+userAns+'</b> | 正确答案：<b>'+cur.answer+'</b></div>';
+  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="initSelect()">返回选题</button>';
 }
 
 function highlightCorrect(){
   const L='ABCDE';
-  const ca=q.answer.split('');
+  const ca=cur.answer.split('');
   document.querySelectorAll('.opt').forEach(o=>{
     const i=parseInt(o.dataset.idx);
     if(ca.includes(L[i]))o.classList.add('correct-answer');
