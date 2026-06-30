@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>习概复习自测题库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f0f2f5;min-height:100vh;display:flex}
+.sidebar{width:340px;min-width:340px;height:100vh;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;position:sticky;top:0;overflow:hidden}
+.sidebar-header{padding:20px 20px 12px;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.sidebar-header h2{font-size:17px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+.sidebar-header .subtitle{font-size:13px;color:#94a3b8}
+.sidebar-tabs{display:flex;padding:0 20px;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.sidebar-tab{flex:1;text-align:center;padding:10px 0;font-size:13px;font-weight:600;cursor:pointer;color:#94a3b8;border-bottom:2px solid transparent;transition:all .2s}
+.sidebar-tab.active{color:#dc2626;border-bottom-color:#dc2626}
+.sidebar-search{padding:10px 20px;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.sidebar-search input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none}
+.sidebar-search input:focus{border-color:#dc2626}
+.sidebar-list{flex:1;overflow-y:auto;padding:8px 0}
+.qitem{display:flex;align-items:center;padding:8px 20px;cursor:pointer;transition:background .15s;font-size:13px;gap:10px}
+.qitem:hover{background:#f5f3ff}
+.qitem.active{background:#eef2ff;border-left:3px solid #dc2626;padding-left:17px}
+.qitem .qid{color:#94a3b8;font-size:12px;font-weight:600;min-width:28px;flex-shrink:0}
+.qitem .qtext{color:#475569;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qitem .qbadge{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:500}
+.qitem .qbadge.single{background:#eff6ff;color:#2563eb}
+.qitem .qbadge.multi{background:#fef3c7;color:#d97706}
+.qitem.done-correct{background:#f0fdf4}
+.qitem.done-wrong{background:#fef2f2}
+.main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:30px 20px;min-width:0}
+.container{width:100%;max-width:800px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);padding:36px 32px 28px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.header h1{font-size:20px;font-weight:700;color:#1a1a2e}
+.stats{display:flex;gap:16px;font-size:14px;color:#666;flex-wrap:wrap}
+.stats span{white-space:nowrap}
+.stats .correct{color:#10b981;font-weight:600}
+.stats .wrong{color:#ef4444;font-weight:600}
+.stats .remain{color:#dc2626;font-weight:600}
+.progress-bar{width:100%;height:4px;background:#e5e7eb;border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#dc2626,#f97316);border-radius:2px;transition:width .4s ease}
+.type-select{text-align:center;padding:60px 20px}
+.type-select h2{font-size:22px;color:#1a1a2e;margin-bottom:8px}
+.type-select p{font-size:14px;color:#94a3b8;margin-bottom:36px}
+.type-cards{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.type-card{width:220px;padding:36px 20px;border:2px solid #e2e8f0;border-radius:16px;cursor:pointer;transition:all .25s;text-align:center}
+.type-card:hover{border-color:#dc2626;box-shadow:0 4px 16px rgba(220,38,38,.12);transform:translateY(-2px)}
+.type-card .card-icon{font-size:36px;margin-bottom:14px}
+.type-card .card-title{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+.type-card .card-count{font-size:13px;color:#94a3b8}
+.card-tags{margin-top:8px;display:flex;gap:6px;justify-content:center}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+.card-tag.s{background:#eff6ff;color:#2563eb}
+.card-tag.m{background:#fef3c7;color:#d97706}
+.qcard{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px 24px;margin-bottom:20px}
+.qmeta{font-size:12px;color:#94a3b8;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.qmeta .type-badge{font-size:11px;padding:1px 6px;border-radius:4px}
+.qmeta .type-badge.s{background:#eff6ff;color:#2563eb}
+.qmeta .type-badge.m{background:#fef3c7;color:#d97706}
+.qstem{font-size:17px;line-height:1.8;color:#1e293b;font-weight:500;white-space:pre-wrap}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.opt{display:flex;align-items:flex-start;padding:14px 18px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;transition:all .2s;font-size:15px;color:#334155;background:#fff;line-height:1.5}
+.opt:hover{border-color:#dc2626;background:#fef2f2}
+.opt.selected{border-color:#dc2626;background:#fef2f2}
+.opt.correct-answer{border-color:#10b981;background:#ecfdf5;color:#065f46}
+.opt.wrong-answer{border-color:#ef4444;background:#fef2f2;color:#991b1b}
+.opt.disabled{pointer-events:none}
+.opt .letter{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-right:14px;flex-shrink:0;background:#f1f5f9;color:#64748b}
+.opt.selected .letter{background:#dc2626;color:#fff}
+.opt.correct-answer .letter{background:#10b981;color:#fff}
+.opt.wrong-answer .letter{background:#ef4444;color:#fff}
+.result{padding:14px 18px;border-radius:10px;margin-bottom:18px;font-size:15px;font-weight:500;display:none;line-height:1.6}
+.result.show{display:block}
+.result.correct-r{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.result.wrong-r{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:12px 20px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:#dc2626;color:#fff;flex:1;min-width:120px}
+.btn-primary:hover{background:#b91c1c}
+.btn-primary:disabled{background:#fca5a5;cursor:not-allowed}
+.btn-secondary{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:8px}
+.empty-state{text-align:center;padding:60px 20px;color:#94a3b8}
+.empty-state h2{font-size:20px;color:#64748b;margin-bottom:8px}
+.empty-state p{font-size:14px;margin-bottom:24px}
+.empty-state .score{font-size:36px;font-weight:700;color:#dc2626;margin:16px 0}
+@media(max-width:900px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+<div class="sidebar-header"><h2>习概复习题库</h2><div class="subtitle" id="sidebarSubtitle">请选择题型</div></div>
+<div class="sidebar-tabs" id="sidebarTabs">
+<div class="sidebar-tab active" onclick="switchTab('s')">单选题</div>
+<div class="sidebar-tab" onclick="switchTab('m')">多选题</div>
+</div>
+<div class="sidebar-search"><input type="text" id="searchInput" placeholder="搜索题目..." oninput="filterQuestions()"></div>
+<div class="sidebar-list" id="sidebarList"></div>
+</div>
+<div class="main"><div class="container" id="mainContainer"></div></div>
+<script>
+const SINGLE = [{"number": 1, "type": "single", "stem": "经过长期努力，中国特色社会主义进入新时代，这是我国发展新的（）。", "options": ["A、历史地位", "B、历史时期", "C、历史阶段", "D、历史方位"], "answer": "D"}, {"number": 2, "type": "single", "stem": "2017年党的十九大对社会主要矛盾做出新表述：中国特色社会主义进入新时代，我国社会主要矛盾已经转化为（）。", "options": ["A、人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾", "B、无产阶级同资产阶级之间的矛盾", "C、官僚资本同民族资本之间的矛盾", "D、人民日益增长的物质文化需要同落后的社会生产之间的矛盾"], "answer": "A"}, {"number": 3, "type": "single", "stem": "（）是改革开放以来我们党全部理论和实践的鲜明主题。", "options": ["A、什么是社会主义，怎样建设社会主义", "B、建设一个什么样的党，怎样建设党", "C、实现什么样发展，怎样发展", "D、坚持和发展中国特色社会主义"], "answer": "D"}, {"number": 4, "type": "single", "stem": "如果把习近平新时代中国特色社会主义思想比作一座理论大厦，（）就是支撑整座大厦的\"四梁八柱\"。", "options": ["A、\"十个明确\"", "B、\"十四个坚持\"", "C、\"十三个方面成就\"", "D、\"八个明确\""], "answer": "A"}, {"number": 5, "type": "single", "stem": "（）是新时代坚持和发展中国特色社会主义的基本方略，是习近平新时代中国特色社会主义思想的重要组成部分，是落实这一思想的实践要求。", "options": ["A、\"十个明确\"", "B、\"十四个坚持\"", "C、\"十三个方面成就\"", "D、\"八个明确\""], "answer": "B"}, {"number": 9, "type": "single", "stem": "从全面建设社会主义现代化国家进程的阶段安排看来，到2035年，我国将()。", "options": ["A、全面建成小康社会", "B、实现中华民族伟大复兴的中国梦", "C、成为富强民主文明和谐美丽的社会主义现代化强国", "D、基本实现社会主义现代化"], "answer": "D"}, {"number": 10, "type": "single", "stem": "实现社会主义现代化和中华民族伟大复兴，在全面建成小康社会的基础上分两步走在本世纪中叶建成富强民主文明和谐美丽的社会主义现代化强国，以中国式现代化推进中华民族伟大复兴。这是()。", "options": ["A、坚持和发展中国特色社会主义的总依据", "B、坚持和发展中国特色社会主义的总布局", "C、坚持和发展中国特色社会主义的总任务", "D、坚持和发展中国特色社会主义的总安排"], "answer": "C"}, {"number": 11, "type": "single", "stem": "中国式现代化的本质特征是（）这也是中国式现代化区别于西方式现代化的显著标志。", "options": ["A、民族复兴", "B、人民幸福", "C、社会和谐", "D、共同富裕"], "answer": "D"}, {"number": 13, "type": "single", "stem": "综合分析国际国内形势和我国发展条件，党的十九大提出我们要全面建成小康社会，实现第一个百年奋斗目标，然后再乘势而上开启()新征程。", "options": ["A、全面建成小康社会", "B、全面建设社会主义现代化国家", "C、基本实现社会主义现代化", "D、中国特色社会主义事业"], "answer": "B"}, {"number": 14, "type": "single", "stem": "（）中国特色社会主义最本质的特征，是中国特色社会主义制度的最大优势。", "options": ["A、中国共产党的领导", "B、坚持以人民为中心", "C、全面从严治党", "D、坚持改革开放"], "answer": "A"}, {"number": 15, "type": "single", "stem": "中国共产党领导是国家治理体系的核心，（）是中国特色社会主义制度建设的关键。", "options": ["A、人民代表大会制度", "B、党的领导制度", "C、社会主义制度", "D、民主集中制"], "answer": "B"}, {"number": 17, "type": "single", "stem": "（）始终是党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。", "options": ["A、实事求是", "B、独立自主", "C、群众路线", "D、人民至上"], "answer": "C"}, {"number": 18, "type": "single", "stem": "（）是中国共产党的根本政治立场，是马克思主义政党区别于其他政党的显著标志。", "options": ["A、人民立场", "B、资本立场", "C、批评与自我批评", "D、实事求是"], "answer": "A"}, {"number": 20, "type": "single", "stem": "（）就是党的奋斗目标，这体现了我国社会主要矛盾转化对党和国家工作的新要求。", "options": ["A、人民对美好生活的向往", "B、共同富裕", "C、中华民族伟大复兴", "D、社会主义现代化强国"], "answer": "A"}, {"number": 21, "type": "single", "stem": "全面深化改革总目标是（）", "options": ["A、完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "B、从2035年到本世纪中叶，建成富强民主文明和谐美丽的社会主义现代化强国", "C、建设中国特色社会主义法治体系，建设社会主义法治国家", "D、实现社会主义现代化和中华民族伟大复兴"], "answer": "A"}, {"number": 24, "type": "single", "stem": "（）是决定当代中国命运的关键一招，也是决定实现\"两个一百年\"奋斗目标，实现中华民族伟大复兴的关键一招。", "options": ["A、全面建设社会主义现代化强国", "B、改革开放", "C、全面依法治国", "D、全面从严治党"], "answer": "B"}, {"number": 26, "type": "single", "stem": "我国经济发展的历史方位是（）", "options": ["A、新发展阶段", "B、新时代", "C、新常态", "D、新发展格局"], "answer": "A"}, {"number": 27, "type": "single", "stem": "坚持（），是我国经济发展的指导原则。", "options": ["A、新发展理念", "B、可持续发展", "C、和平发展", "D、改革开放"], "answer": "A"}, {"number": 28, "type": "single", "stem": "（），是我国经济发展的路径选择，是把握未来发展主动权的战略性布局和先手棋。", "options": ["A、进入新发展阶段", "B、贯彻新发展理念", "C、构建新发展格局", "D、建设国内统一大市场"], "answer": "C"}, {"number": 29, "type": "single", "stem": "（）是全面建设社会主义现代化国家的首要任务，是我国经济发展的鲜明主题。", "options": ["A、高质量发展", "B、构建新发展格局", "C、贯彻新发展理念", "D、深化供给侧结构性改革"], "answer": "A"}, {"number": 31, "type": "single", "stem": "（）是中国特色社会主义的重要物质基础和政治基础，是我们党执政兴国的重要支柱和依靠力量，为我国经济社会发展、科技进步、国防建设、民生改善做出了历史性贡献。", "options": ["A、非公有制经济", "B、国有企业", "C、私营经济", "D、公有制经济"], "answer": "B"}, {"number": 32, "type": "single", "stem": "习近平总书记指出，坚持社会主义市场经济改革方向，核心问题是处理好（）的关系。", "options": ["A、政府和市场", "B、公平和效率", "C、开放与合作", "D、先富与后富"], "answer": "A"}, {"number": 36, "type": "single", "stem": "构建新发展格局最本质的特征是是（）", "options": ["A、畅通国内国际双循环", "B、实现高水平的自立自强", "C、扩大国内有效内需", "D、深化供给侧结构性改革"], "answer": "B"}, {"number": 37, "type": "single", "stem": "建设（）是全面建成社会主义现代化强国的战略先导，是实现高水平科技自立自强的重要支撑，是促进全体人民共同富裕的有效途径，是以中国式现代化全面推进中华民族伟大复兴的基础工程。", "options": ["A、教育强国", "B、科技强国", "C、人才强国", "D、经济强国"], "answer": "A"}, {"number": 38, "type": "single", "stem": "信息化、知识经济和创新驱动的时代，（）已经成为推动社会发展最活跃、最积极的因素。", "options": ["A、科技", "B、教育", "C、人才", "D、文化"], "answer": "C"}, {"number": 41, "type": "single", "stem": "（）是我国的根本政治制度，是实现全过程人民民主的重要制度载体。", "options": ["A、人民代表大会制度", "B、中国共产党领导的多党合作和政治协商制度", "C、民族区域自治制度", "D、基层群众自治制度"], "answer": "A"}, {"number": 42, "type": "single", "stem": "（）是中国共产党凝聚人心、汇聚力量的政治优势和战略方针，是增强党的阶级基础、扩大党的群众基础、巩固党的执政地位的重要法宝，是全面建设社会主义现代化国家、实现中华民族伟大复兴的重要法宝。", "options": ["A、群众路线", "B、统一战线", "C、改革开放", "D、实事求是"], "answer": "B"}, {"number": 45, "type": "single", "stem": "我国的基本政治制度是（）", "options": ["A、人民代表大会制度", "B、中国共产党领导的多党合作和政治协商制度", "C、民族区域自治制度", "D、基层群众自治制度"], "answer": "B"}, {"number": 46, "type": "single", "stem": "统一战线是凝聚人心、汇聚力量的强大法宝。统一战线最鲜明的特征是（）", "options": ["A、人民至上", "B、求同存异", "C、党的领导", "D、团结奋斗"], "answer": "C"}, {"number": 47, "type": "single", "stem": "()是全面推进依法治国的总抓手。", "options": ["A、建设中国特色社会主义法治国家", "B、建设中国特色社会主义法治体系", "C、走中国特色社会主义法治道路", "D、完善中国特色社会主义法治制度"], "answer": "B"}, {"number": 48, "type": "single", "stem": "全面依法治国的总目标是()。", "options": ["A、建设中国特色社会主义法治体系", "B、建设中国特色社会主义法治体系，建设社会主义法治国家", "C、建设社会主义法治国家", "D、有法可依、有法必依、违法必究、执法必严"], "answer": "B"}, {"number": 50, "type": "single", "stem": "()是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化的重要方面，是坚持和发展中国特色社会主义的本质要求和重要保障", "options": ["A、全面建设社会主义现代化国家", "B、全面依法治国", "C、全面深化改革", "D、全面从严治党"], "answer": "B"}, {"number": 51, "type": "single", "stem": "党的领导是担负文化使命、实现中华民族伟大复兴的()。", "options": ["A、根本方向", "B、根本保证", "C、精神标识", "D、重要基础"], "answer": "B"}, {"number": 52, "type": "single", "stem": "关于发展社会主义先进文化，错误的是()。", "options": ["A、必须坚定文化自信，牢牢把握社会主义先进文化前进方向", "B、围绕举旗帜、聚民心、育新人、兴文化、展形象的使命任务", "C、坚持为人民服务、为发展市场经济服务", "D、更好构筑中国精神、中国价值、中国力量"], "answer": "C"}, {"number": 53, "type": "single", "stem": "()是更基础、更广泛、更深厚的自信，是一个国家、一个民族发展中最基本、最深沉、最持久的力量。", "options": ["A、制度自信", "B、文化自信", "C、道路自信", "D、理论自信"], "answer": "B"}, {"number": 54, "type": "single", "stem": "推进文化自信自强，铸就社会主义文化新辉煌，就要()的根本制度。", "options": ["A、坚持以社会主义核心价值观引领文化建设", "B、坚持马克思主义在意识形态领域指导地位", "C、健全人民文化权益保障", "D、坚持党管媒体", "E、西方文化思潮"], "answer": "B"}, {"number": 55, "type": "single", "stem": "我们坚定文化自信的深厚基础源自于（）", "options": ["A、中华优秀传统文化", "B、革命文化", "C、社会主义先进文化", "D、中国特色社会主义伟大实践"], "answer": "A"}, {"number": 57, "type": "single", "stem": "我们发展社会主义文化，必须坚持\"二为\"根本方向与\"双百\"重要方针，其中\"二为\"指的是（）", "options": ["A、为经济发展服务、为社会稳定服务", "B、为人民服务、为社会主义服务", "C、为国家建设服务、为民族复兴服务", "D、为文化传承服务、为文化创新服务"], "answer": "B"}, {"number": 58, "type": "single", "stem": "新形势下做好新闻舆论工作的关键是（）", "options": ["A、加强传统媒体建设", "B、管好用好互联网", "C、扩大媒体传播范围", "D、提升媒体技术水平"], "answer": "B"}, {"number": 59, "type": "single", "stem": "一个国家的文化软实力，从根本上说，取决于其（）", "options": ["A、经济发展水平、科技硬实力", "B、核心价值观的生命力、凝聚力、感召力", "C、历史文化底蕴、文物留存数量", "D、国际传播能力、媒体宣传规模"], "answer": "B"}, {"number": 60, "type": "single", "stem": "()是最基本的民生，也是最大的民生工程、民心工程、根基工程，是社会稳定的重要保障。", "options": ["A、教育", "B、医疗", "C、就业", "D、养老"], "answer": "C"}, {"number": 61, "type": "single", "stem": "（）是国家治理的基石，统筹推进乡镇(街道)和城乡社区治理，是实现国家治理体系和治理能力现代化的基础工程。", "options": ["A、社会治理", "B、社会和谐", "C、基层治理", "D、生态治理"], "answer": "C"}, {"number": 62, "type": "single", "stem": "社会治理是国家治理的重要内容，加强和创新社会治理，打造共建共治共享的社会治理格局，是关系民生福祉的重要举措。其中，基础是()。", "options": ["A、共建", "B、共治", "C、共享", "D、共有"], "answer": "A"}, {"number": 63, "type": "single", "stem": "()是民生之源，是改善民生、实现发展成果由人民共享最重要最直接的方式。", "options": ["A、稳就业", "B、优先发展教育", "C、完善社会保障", "D、收入分配"], "answer": "D"}, {"number": 64, "type": "single", "stem": "()是政府联系群众的\"最终一公里\"，是社会治理最基本的单元。", "options": ["A、基层党组织", "B、城乡社区", "C、企事业单位", "D、学校"], "answer": "B"}, {"number": 65, "type": "single", "stem": "（）是解决民生问题的\"总钥匙\"。", "options": ["A、保障", "B、扶贫", "C、创新", "D、发展"], "answer": "D"}, {"number": 66, "type": "single", "stem": "（）是促进共同富裕的基础性制度。", "options": ["A、经济制度", "B、分配制度", "C、社会制度", "D、政治制度"], "answer": "B"}, {"number": 67, "type": "single", "stem": "4.处理好绿水青山和金山银山的关系，关键在人，关键在（）。", "options": ["A、效益", "B、效率", "C、思路", "D、高质量发展"], "answer": "C"}, {"number": 69, "type": "single", "stem": "我国生态文明是以生态规律为依循、以（）为目标的文明新形态。", "options": ["A、实现人与自然和谐相处", "B、实现可持续发展", "C、实现人与自然和谐共生的现代化", "D、实现绿色发展"], "answer": "C"}, {"number": 70, "type": "single", "stem": "习近平指出：\"（）是最公平的公共产品，是最普惠的民生福祉。\"", "options": ["A、一带一路", "B、法律面前人人平等", "C、良好的生态环境", "D、按劳分配"], "answer": "C"}, {"number": 71, "type": "single", "stem": "总体国家安全观以（）为宗旨，坚持国家安全一切为了人民。", "options": ["A、人民安全", "B、政治安全", "C、国内安全", "D、国际安全"], "answer": "A"}, {"number": 72, "type": "single", "stem": "总体国家安全观以（）为基础，加强经济安全风险预警、防控机制和能力建设。", "options": ["A、国土安全", "B、经济安全", "C、国内安全", "D、国际安全"], "answer": "B"}, {"number": 73, "type": "single", "stem": "维护意识形态安全，最主要是（）。", "options": ["A、落实意识形态工作责任制", "B、把意识形态工作的领导权、管理权、话语权牢牢掌握在党的手中", "C、及时掌握意识形态形势和动态", "D、坚持和巩固马克思主义在意识形态领域的指导地位"], "answer": "D"}, {"number": 74, "type": "single", "stem": "（)是应对国家安全形势新变化新趋势的战略选择，是全面贯彻落实总体国家安全观的重大举措。", "options": ["A、统筹稳定和发展", "B、构建新发展格局", "C、构建新安全格局", "D、建立强大的军队"], "answer": "C"}, {"number": 75, "type": "single", "stem": "（）与人民群众切身利益关系最密切，是人民群众安全感的晴雨表，是社会安定的风向标。", "options": ["A、政治安全", "B、经济安全", "C、社会安全", "D、文化安全"], "answer": "C"}, {"number": 76, "type": "single", "stem": "习近平强军思想明确()是人民军队建军之本、强军之魂。", "options": ["A、政治工作", "B、党对人民军队的绝对领导", "C、练兵备战", "D、先进科技"], "answer": "B"}, {"number": 77, "type": "single", "stem": "把（）作为唯一的根本的标准，是有效履行我军根本职能的内在要求，也是提高军队建设质量效益的客观需要。", "options": ["A、政治建军", "B、军事改革", "C、战斗力", "D、军事创新"], "answer": "C"}, {"number": 78, "type": "single", "stem": "在新时代的强军目标中，（）是核心。", "options": ["A、听党指挥", "B、能打胜仗", "C、作风优良", "D、全面建成世界一流军队"], "answer": "B"}, {"number": 80, "type": "single", "stem": "国防和军队改革取得历史性突破，形成军委管总、战区主战、（）新格局，人民军队组织架构和力量体系实现革命性重塑。", "options": ["A、党委领导", "B、战区主建", "C、军种主战", "D、军种主建"], "answer": "D"}, {"number": 81, "type": "single", "stem": "（）是决定军队建设的政治方向。", "options": ["A、军民融合是关键", "B、能打胜仗是核心", "C、听党指挥是灵魂", "D、作风优良是保证"], "answer": "C"}, {"number": 82, "type": "single", "stem": "一国两制\"伟大构想，最早是针对()提出来的。", "options": ["A、香港问题", "B、澳门问题", "C、金门问题", "D、台湾问题"], "answer": "D"}, {"number": 83, "type": "single", "stem": "\"一国两制\"是一个完整的概念。\"一国\"是实行\"两制\"的（），\"两制\"从属和派生于\"一国\"并统一于\"一国\"之内。", "options": ["A、目标和原则", "B、前提和基础", "C、方向和路径", "D、结果和目标"], "answer": "B"}, {"number": 84, "type": "single", "stem": "中央政府对特别行政区拥有（），这是特别行政区高度自治权的源头。", "options": ["A、自主选择权", "B、全面管治权", "C、高度管理权", "D、立法管治权"], "answer": "B"}, {"number": 85, "type": "single", "stem": "\"一国两制\"的根本宗旨是()。", "options": ["A、保持香港、澳门长期繁荣稳定", "B、解决台湾问题", "C、维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定", "D、实现中华民族伟大复兴"], "answer": "C"}, {"number": 86, "type": "single", "stem": "（）是新时代中国外交的基本原则。", "options": ["A、互相尊重", "B、坚持走和平发展道路", "C、礼尚往来", "D、开放包容"], "answer": "B"}, {"number": 87, "type": "single", "stem": "构建人类命运共同体思想，核心是\"建设持久和平、普遍安全、共同繁荣、()的世界\"。", "options": ["A、合作共赢、持续发展", "B、开放包容、合作共赢", "C、合作共赢、清洁美丽", "D、开放包容、清洁美丽"], "answer": "D"}, {"number": 90, "type": "single", "stem": "（）是我国对外工作的出发点和落脚点,是中国外交的神圣使命。", "options": ["A、维护我国人民的利益", "B、维护世界人民的利益", "C、服务民族复兴", "D、维护国家主权、安全、发展利益"], "answer": "D"}, {"number": 91, "type": "single", "stem": "全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在党，关键在（）。", "options": ["A、党中央", "B、高质量发展", "C、全面从严治党", "D、维护党中央权威"], "answer": "C"}, {"number": 92, "type": "single", "stem": "坚持党要管党、全面从严治党，以党的（）为统领。", "options": ["A、政治建设", "B、思想建设", "C、组织建设", "D、作风建设"], "answer": "A"}, {"number": 93, "type": "single", "stem": "全面建成社会主义现代化强国的战略安排，把基本实现社会主义现代化的时间提前了（）年。", "options": ["A、25年", "B、15年", "C、35年", "D、10年"], "answer": "B"}, {"number": 94, "type": "single", "stem": "经过不懈努力，党找到了（）这一跳出治乱兴衰历史周期率的第二个答案，确保党永远不变质、不变色、不变味。", "options": ["A、新发展理念", "B、自我革命", "C、自我完善", "D、总体国家安全观"], "answer": "B"}, {"number": 95, "type": "single", "stem": "（）是我们党区别于其他政党的显著标志", "options": ["A、勇于自我革命", "B、勇于创新", "C、勇于挑战", "D、勇于突破"], "answer": "A"}, {"number": 96, "type": "single", "stem": "（）是党的建设的一贯要求和根本方针。", "options": ["A、勇于自我革命", "B、党要管党、从严治党", "C、与时俱进", "D、\"四个意识\"和\"两个维护\""], "answer": "B"}, {"number": 97, "type": "single", "stem": "（）是党的政治建设的首要任务。", "options": ["A、增强\"四个意识\"", "B、贯彻\"四个全面\"", "C、学习贯彻习近平新时代中国特色社会主义思想", "D、保证全党服从中央，维护党中央权威和集中统一领导"], "answer": "D"}, {"number": 98, "type": "single", "stem": "（）是党的基础性建设。", "options": ["A、政治建设", "B、思想建设", "C、制度建设", "D、作风建设"], "answer": "B"}, {"number": 99, "type": "single", "stem": "新中国成立以来，中国共产党人提出跳出历史周期率的两个答案是（）。", "options": ["A、自力更生；艰苦奋斗", "B、让人民来监督政府；自我革命", "C、实现四个现代化和实现中华民族伟大复兴", "D、以经济建设为中心；改革开放"], "answer": "B"}];
+const MULTI = [{"number": 6, "type": "multi", "stem": "二十大报告指出：中国共产党人深刻认识到，只有把马克思主义基本原理（）（），坚持运用辩证唯物主义和历史唯物主义，才能正确回答时代和实践提出的重大问题，才能始终保持马克思主义的蓬勃生机和旺盛活力。", "options": ["A、同中国具体实际相结合", "B、同中国国情结合", "C、同中华优秀传统文化相结合", "D、同中国历史结合"], "answer": "AC"}, {"number": 7, "type": "multi", "stem": "习近平新时代中国特色社会主义思想回答的重大时代课题有（）（）（）。", "options": ["A、新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义", "B、建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国", "C、建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党", "D、建成什么样的小康社会，怎样建成小康社会"], "answer": "ABC"}, {"number": 8, "type": "multi", "stem": "中国特色社会主义进入新时代，意味着什么（）（）（）", "options": ["A、意味着中华民族迎来了从站起来、富起来到强起来的伟大飞跃", "B、意味着科学社会主义在二十一世纪的中国焕发出强大生机活力", "C、意味着拓展了发展中国家走向现代化的途径，为解决人类问题贡献了中国智慧和中国方案", "D、意味着社会主义现代化强国的建成"], "answer": "ABC"}, {"number": 12, "type": "multi", "stem": "中国梦的本质是（）（）（）。", "options": ["A、国家富强", "B、社会和谐", "C、民族振兴", "D、人民幸福"], "answer": "ACD"}, {"number": 16, "type": "multi", "stem": "中国共产党是最高政治领导力量，党的领导是（）（）（），必须坚持党对一切工作的领导", "options": ["A、全面的", "B、系统的", "C、整体的", "D、多元的"], "answer": "ABC"}, {"number": 19, "type": "multi", "stem": "扎实推动共同富裕，必须坚持正确的原则和科学的思路，其原则包括包括（）（）（）（）", "options": ["A、鼓励勤劳创新致富的原则", "B、坚持基本经济制度的原则", "C、尽力而为量力而行的原则", "D、坚持循序渐进的原则", "E、坚持平均主义同步富裕的原则"], "answer": "ABCD"}, {"number": 22, "type": "multi", "stem": "关于全面深化改革总目标，下列说法正确的是（）（）", "options": ["A、\"完善和发展中国特色社会主义制度\"，规定了改革的根本方向", "B、\"推进国家治理体系和治理能力现代化\"，明确了改革的鲜明指向和时代要求", "C、\"完善和发展中国特色社会主义制度\"，明确了改革的鲜明指向和时代要求", "D、\"推进国家治理体系和治理能力现代化\"，规定了改革的根本方向"], "answer": "AB"}, {"number": 23, "type": "multi", "stem": "全面深化改革开放要坚持正确方法论，包括（）（）（）（）", "options": ["A、增强全面深化改革的系统性、整体性、协同性", "B、加强顶层设计和摸着石头过河相结合", "C、统筹改革发展稳定", "D、胆子要大，步子要稳", "E、照搬别国改革模式，迅速推进变革"], "answer": "ABCD"}, {"number": 25, "type": "multi", "stem": "改革发展稳定是我国社会主义现代化建设的三个重要支点。其中，（）是经济社会发展的强大动力。（）是前提，（）是解决问题的关键", "options": ["A、改革", "B、发展", "C、稳定", "D、开放"], "answer": "ABC"}, {"number": 30, "type": "multi", "stem": "（）是引领发展的第一动力，（）是持续健康发展的内在要求，（）中国特色社会主义本质要求。", "options": ["A、创新", "B、协调", "C、绿色", "D、共享"], "answer": "ABD"}, {"number": 33, "type": "multi", "stem": "共享是中国特色社会主义的本质要求，共享发展注重的是解决社会公平正义问题，必须坚持（）（）（）（），不断推进全体人民共同富裕。", "options": ["A、全民共享", "B、全面共享", "C、共建共享", "D、渐进共享", "E、同步共享"], "answer": "ABCD"}, {"number": 34, "type": "multi", "stem": "关于乡村振兴战略，下列说法正确的是（）（）（）", "options": ["A、不同地区要同时实现共同富裕", "B、农业农村现代化是总目标", "C、坚持农业农村优先发展是总方针", "D、以城市优先带动农村、城市单向帮扶乡村作为制度保障"], "answer": "BC"}, {"number": 35, "type": "multi", "stem": "新发展阶段是（）（）（）", "options": ["A、我国社会主义初级阶段历史进程中的一个重要阶段", "B、中国共产党带领人民迎来从站起来、富起来到强起来历史性跨越的新阶段", "C、全面建成小康社会、实现第一个百年奋斗目标的重要阶段", "D、全面建设社会主义现代化国家、向第二个百年奋斗目标进军的重要阶段"], "answer": "ABD"}, {"number": 39, "type": "multi", "stem": "着力解决好怎样培养人的问题。坚持系统思维，整体规划育人各个环节，整合利用各种资源，统筹协调各方力量，发挥家庭、学校、社会协同育人机制的作用，实现（）（）（）", "options": ["A、全员育人", "B、全过程育人", "C、全方位育人", "D、全环节育人"], "answer": "ABC"}, {"number": 40, "type": "multi", "stem": "党的二十大明确提出，必须坚持教育、科技、人才三位一体协同发展，深入实施（）（）（）", "options": ["A、科教兴国战略", "B、人才强国战略", "C、创新驱动发展战略", "D、扩大内需战略"], "answer": "ABC"}, {"number": 43, "type": "multi", "stem": "走中国特色社会主义政治发展道路，必须坚持党的领导、人民当家作主、依法治国的有机统一。关于三者关系，下列说法正确的是（）", "options": ["A、党的领导是人民当家作主和依法治国的根本保证", "B、人民当家作主是社会主义民主政治的本质特征", "C、依法治国是党领导人民治理国家的基本方式", "D、走中国特色社会主义政治发展道路，最根本的是坚持依法治国"], "answer": "ABC"}, {"number": 44, "type": "multi", "stem": "统战工作的本质要求是（），解决的就是人心和力量问题。统战工作的关键是要（）", "options": ["A、大团结大联合", "B、求同存异", "C、人民民主", "D、坚持党的领导"], "answer": "AB"}, {"number": 49, "type": "multi", "stem": "坚持全面推进依法治国，就要坚持全面推进()（）（）()。", "options": ["A、科学立法", "B、严格执法", "C、公正司法", "D、全民守法", "E、违法必究"], "answer": "ABCD"}, {"number": 56, "type": "multi", "stem": "在新时代文化强国建设背景下，深刻把握中华文明的突出特性，是传承中华文脉、增强文化自信的根基。下列选项中，属于中华文明核心突出特性的有（）", "options": ["A、连续性、创新性", "B、统一性、包容性", "C、多元性、排他性", "D、和平性、稳定性"], "answer": "AB"}, {"number": 68, "type": "multi", "stem": "我国承诺（）前实现碳达峰，（）前实现碳中和。", "options": ["A、2030年", "B、2035年", "C、2050年", "D、2060年"], "answer": "AD"}, {"number": 79, "type": "multi", "stem": "力争到二〇三五年（）国防和军队现代化，到本世纪中叶把人民军队（）世界一流军队。", "options": ["A、全面实现；基本建成", "B、全面实现；全面建成", "C、基本实现；基本建成", "D、基本实现；全面建成"], "answer": "D"}, {"number": 88, "type": "multi", "stem": "推动构建新型国际关系，就是要秉持()（）（）原则，走出一条对话而不对抗、结伴而不结盟的国与国交往新路。", "options": ["A、相互尊重", "B、公平正义", "C、和平共处", "D、合作共赢"], "answer": "ABD"}, {"number": 89, "type": "multi", "stem": "我们展现负责任大国担当，积极参与全球治理体系改革和建设，全面开展抗击新冠肺炎疫情国际合作，赢得广泛国际赞誉，我国国际（）（）（）显著提升。", "options": ["A、影响力", "B、感召力", "C、塑造力", "D、组织力"], "answer": "ABC"}, {"number": 100, "type": "multi", "stem": "新形势下党执政面临的\"四大考验\"包括长期执政考验、（）（）（）", "options": ["A、改革开放考验", "B、市场经济考验", "C、外部环境考验", "D、管党治党考验"], "answer": "ABC"}];
+let mode='',pool=[],cur=null,ans=false,sOK=0,sNO=0,sTotal=0,stat={},selectedOpts=[];
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function all(){return mode==='s'?SINGLE:MULTI}
+function reset(){pool=shuffle([...all()]);sOK=sNO=sTotal=0;ans=false;cur=null;selectedOpts=[];stat={};updStats();renderSidebar()}
+function updStats(){document.getElementById('sOK').textContent=sOK;document.getElementById('sNO').textContent=sNO;document.getElementById('sRemain').textContent=pool.length;document.getElementById('progBar').style.width=(sTotal/all().length*100)+'%'}
+function nextQ(){if(pool.length===0){renderEmpty();return}cur=pool.pop();ans=false;selectedOpts=[];updStats();renderQ();document.getElementById('resArea').innerHTML='';hlSide(cur.number)}
+function jumpTo(num){const aq=all();const idx=pool.findIndex(q=>q.number===num);if(idx>=0)cur=pool.splice(idx,1)[0];else cur=aq.find(q=>q.number===num);ans=false;selectedOpts=[];updStats();renderQ();document.getElementById('resArea').innerHTML='';hlSide(num)}
+
+function initSelect(){document.getElementById('mainContainer').innerHTML='<div class="type-select"><h2>习概复习自测题库</h2><p>请选择要练习的题型</p><div class="type-cards"><div class="type-card" onclick="start(\'s\')"><div class="card-icon">📝</div><div class="card-title">单选题</div><div class="card-count">'+SINGLE.length+' 题</div></div><div class="type-card" onclick="start(\'m\')"><div class="card-icon">📋</div><div class="card-title">多选题</div><div class="card-count">'+MULTI.length+' 题</div></div></div></div>';document.getElementById('sidebarTabs').style.display='none';document.getElementById('sidebarList').innerHTML='';document.getElementById('sidebarSubtitle').textContent='请选择题型'}
+function start(m){mode=m;document.getElementById('sidebarTabs').style.display='flex';document.querySelectorAll('.sidebar-tab').forEach((t,i)=>{t.classList.toggle('active',i===(m==='m'?1:0))});document.getElementById('sidebarSubtitle').textContent=(m==='s'?'单选题·':'多选题·')+all().length+' 题';document.getElementById('mainContainer').innerHTML='<div class="header"><h1>习概复习自测题库</h1><div class="stats"><span>✅ <span class="correct" id="sOK">0</span></span><span>❌ <span class="wrong" id="sNO">0</span></span><span>📋 <span class="remain" id="sRemain">0</span></span></div></div><div class="progress-bar"><div class="fill" id="progBar" style="width:0%"></div></div><div id="quizArea"></div><div id="resArea"></div><div class="actions" id="actArea"></div>';reset();nextQ()}
+function switchTab(m){if(mode===m)return;if(pool.length>0&&pool.length<all().length){if(!confirm('切换题型将丢失当前进度，确定吗？'))return}start(m)}
+function eH(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function renderQ(){
+  const q=cur,L='ABCDE';
+  let h='<div class="qcard"><div class="qmeta"><span>第 '+q.number+' 题</span><span class="type-badge '+(mode==='s'?'s':'m')+'">'+ (mode==='s'?'单选题':'多选题')+'</span></div><div class="qstem">'+q.stem+'</div></div><div class="options">';
+  h+=mode==='m'?'<div style="font-size:13px;color:#94a3b8;margin-bottom:4px">点击选项选中，提交答案</div>':'<div style="font-size:13px;color:#94a3b8;margin-bottom:4px">点击选项直接作答</div>';
+  q.options.forEach((o,i)=>{
+    h+='<div class="opt" data-idx="'+i+'" onclick="'+(mode==='s'?'selSingle('+i+',this)':'toggleOpt('+i+',this)')+'"><span class="letter">'+L[i]+'</span><span>'+o+'</span></div>';
+  });
+  h+='</div>';
+  document.getElementById('quizArea').innerHTML=h;
+  document.getElementById('actArea').innerHTML=(mode==='m'
+    ?'<button class="btn btn-primary" onclick="subMulti()">提交答案</button><button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>'
+    :'<button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>');
+}
+
+function selSingle(i,el){
+  if(ans)return;ans=true;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const ok=q.options[i]===getCorrectText(q);
+  el.classList.add('selected');
+  if(ok){el.classList.add('correct-answer');sOK++;stat[q.number]='ok'}
+  else{el.classList.add('wrong-answer');sNO++;stat[q.number]='no';highlightCorrect()}
+  sTotal++;updStats();updSide(q.number,ok?'ok':'no');
+  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！</div>':'<div class="result wrong-r show">❌ 正确答案：<b>'+q.answer+'</b></div>';
+  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>';
+}
+
+function getCorrectText(q){
+  const letters=q.answer.split('');
+  const opts=q.options;
+  const L='ABCDE';
+  for(let l of letters){
+    const i=L.indexOf(l);
+    if(i>=0&&i<opts.length)return opts[i];
+  }
+  return '';
+}
+
+function toggleOpt(i,el){
+  if(ans)return;
+  if(selectedOpts.includes(i)){selectedOpts=selectedOpts.filter(x=>x!==i);el.classList.remove('selected')}
+  else{selectedOpts.push(i);el.classList.add('selected')}
+}
+
+function subMulti(){
+  if(ans||selectedOpts.length===0)return;ans=true;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const L='ABCDE';
+  const userAns=selectedOpts.map(i=>L[i]).sort().join('');
+  const correctAns=q.answer.split('').sort().join('');
+  const ok=userAns===correctAns;
+  if(ok){sOK++;stat[q.number]='ok'}
+  else{sNO++;stat[q.number]='no';highlightCorrect()}
+  sTotal++;updStats();updSide(q.number,ok?'ok':'no');
+  document.getElementById('resArea').innerHTML=ok?'<div class="result correct-r show">✅ 正确！答案：<b>'+q.answer+'</b></div>':'<div class="result wrong-r show">❌ 你的答案：<b>'+userAns+'</b> | 正确答案：<b>'+q.answer+'</b></div>';
+  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="nextQ()">'+(pool.length>0?'下一题':'查看结果')+'</button><button class="btn btn-secondary" onclick="skipQ()">跳过</button><button class="btn btn-secondary btn-sm" onclick="initSelect()">返回选题</button>';
+}
+
+function highlightCorrect(){
+  const L='ABCDE';
+  const ca=q.answer.split('');
+  document.querySelectorAll('.opt').forEach(o=>{
+    const i=parseInt(o.dataset.idx);
+    if(ca.includes(L[i]))o.classList.add('correct-answer');
+  });
+}
+
+function skipQ(){if(ans)return;pool.push(cur);nextQ()}
+function renderEmpty(){
+  const qs=all();
+  document.getElementById('quizArea').innerHTML='<div class="empty-state"><h2>题库已刷完！</h2><p>'+qs.length+' 题 | 正确 '+sOK+' | 错误 '+sNO+'</p><div class="score">'+(qs.length>0?Math.round(sOK/qs.length*100):0)+'%</div></div>';
+  document.getElementById('resArea').innerHTML='';
+  document.getElementById('actArea').innerHTML='<button class="btn btn-primary" onclick="reset();nextQ()">再来一轮</button><button class="btn btn-secondary" onclick="initSelect()">返回选题</button>';
+  updStats();
+}
+
+function renderSidebar(f){
+  const list=document.getElementById('sidebarList'),qs=all(),filter=(f||'').toLowerCase();
+  let h='';
+  qs.forEach(q=>{
+    if(!['s','m'].includes(mode))return;
+    if(filter&&!q.stem.toLowerCase().includes(filter)&&!String(q.number).includes(filter))return;
+    const sc=stat[q.number]==='ok'?' done-correct':stat[q.number]==='no'?' done-wrong':'';
+    const ac=cur&&cur.number===q.number?' active':'';
+    h+='<div class="qitem'+sc+ac+'" data-qnum="'+q.number+'" onclick="jumpTo('+q.number+')"><span class="qid">#'+q.number+'</span><span class="qtext" title="'+q.stem.replace(/"/g,'&quot;')+'">'+(q.stem.length>24?q.stem.substring(0,24)+'...':q.stem)+'</span></div>';
+  });
+  list.innerHTML=h;
+}
+
+function hlSide(num){
+  document.querySelectorAll('.qitem').forEach(el=>el.classList.remove('active'));
+  const item=document.querySelector('.qitem[data-qnum="'+num+'"]');
+  if(item){item.classList.add('active');item.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+function updSide(num,s){
+  const item=document.querySelector('.qitem[data-qnum="'+num+'"]');
+  if(item){item.classList.remove('done-correct','done-wrong');item.classList.add(s==='ok'?'done-correct':'done-wrong')}
+}
+function filterQuestions(){renderSidebar(document.getElementById('searchInput').value)}
+initSelect();
+</script>
+</body>
+</html>
